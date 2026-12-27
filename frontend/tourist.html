@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Tripzy — Tourist</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background: #f0f0dc;
+        margin: 0;
+        padding: 2rem;
+      }
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+      }
+      button {
+        padding: 0.5rem 1rem;
+        background: #1f2937;
+        color: #fff;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 1rem;
+      }
+      .card {
+        background: #fff;
+        padding: 1.2rem;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      }
+      .card h3 {
+        margin: 0 0 0.4rem;
+      }
+      .meta {
+        font-size: 0.85rem;
+        color: #555;
+        margin-bottom: 0.6rem;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1 style="margin: 0">Tripzy Destinations</h1>
+        <div id="welcome"></div>
+      </div>
+      <button onclick="logout()">Logout</button>
+    </header>
+
+    <div id="spots" class="grid">Loading spots...</div>
+
+    <script>
+      const API_BASE = "http://localhost:8080";
+      const user = JSON.parse(localStorage.getItem("tripzy_user") || "null");
+
+      if (!user || user.role !== "TOURIST") {
+        window.location.href = "login.html";
+      } else {
+        document.getElementById("welcome").textContent =
+          `Logged in as ${user.name} (${user.role})`;
+      }
+
+      function logout() {
+        localStorage.removeItem("tripzy_user");
+        window.location.href = "login.html";
+      }
+
+      async function loadSpots() {
+        const container = document.getElementById("spots");
+        try {
+          const res = await fetch(`${API_BASE}/api/spots`);
+          const spots = await res.json();
+          container.innerHTML = spots
+            .map(
+              (s) => `
+          <div class="card">
+            <h3>${s.name}</h3>
+            <div class="meta">${s.district}, ${s.division} • Entry Fee: ৳${s.entryFee}</div>
+            <p>${s.description || ""}</p>
+          </div>
+        `,
+            )
+            .join("");
+        } catch (err) {
+          container.textContent = "Failed to load spots from backend.";
+        }
+      }
+
+      loadSpots();
+    </script>
+  </body>
+</html>
